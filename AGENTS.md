@@ -26,6 +26,7 @@ Vitest 4 + jsdom, pure logic only; browser behaviour is covered by the Playwrigh
 npm run lint && npm run typecheck && npm test   # exactly what the CI `check` job runs
 npm run test:watch
 ```
+- Claude Code hooks (`.claude/`): `guard-bash.sh` blocks pushes to `master`, `wrangler` deploys and MR merges; test it with `bash .claude/hooks/test-guard-bash.sh`. A speed bump against mistakes, not a sandbox. `lib-cmd.sh` is vendored: never edit it here.
 - `src/lib/notes.test.ts` fails if `src/content/notes/*.mdx` and the registry in `src/lib/notes.ts` disagree.
 - `src/lib/status.test.ts` runs `tools/status-from-api.sh` via `sh` against `tools/fixtures/` (env `PVE_FIXTURE_DIR`, `OUT`) and feeds the result through `parseStatus`. No network.
 - `src/lib/stem.test.ts` pins the Porter2 stemmer (Snowball vectors, the pairs earlier stemmers got wrong, the SITE_STEMS exceptions) and checks that every term in the index highlights a word on its page; `complete.test.ts` and `rewrites.test.ts` cover completions and the rewrite table's targets.
