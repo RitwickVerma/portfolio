@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
 # PreToolUse(Bash) guard: blocks what ships the site. git push to master/main (a push to master
-# deploys production), wrangler deploy/publish/rollback/secret changes, npm scripts that do those,
-# MR merges and pipelines run on master. Reads the hook JSON on stdin; exit 2 (stderr goes to
-# Claude) blocks. A speed bump against mistakes, not a sandbox: a script file or node code that
-# does the same thing is not seen. Tests: bash .claude/hooks/test-guard-bash.sh
+# deploys production) or with auto-merge, wrangler deploy/publish/rollback/secret changes, npm
+# scripts that do those, MR merges and pipelines run on master. Reads the hook JSON on stdin; exit 2
+# (stderr goes to Claude) blocks, and so does a check that times out or fails.
+# A speed bump against mistakes, not a sandbox: writing a script and running it, node -e code and
+# base64 | bash go past it. Branch protection on master is the real control.
+# Tests: bash .claude/hooks/test-guard-bash.sh
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 # shellcheck source=SCRIPTDIR/lib-cmd.sh
 source "$HERE/lib-cmd.sh"
+guard_budget "${GUARD_BUDGET_S:-8}"
 guard_read_input
 cd "$GUARD_CWD" 2>/dev/null || true
 
@@ -33,18 +36,27 @@ check() { # check COMMAND DEPTH
         [ -n "$seg" ] || continue
         parse_seg "$seg"
         [ -n "$PROG" ] || continue
-        if reason=$(git_push_reason 'master|main' "$GUARD_CWD"); then
-            block "$reason. A push to master deploys the site to production (AGENTS.md). Push a branch and open an MR." "$seg"
-        fi
-        if reason=$(forge_reason 'master|main' "$GUARD_CWD"); then
-            block "$reason. Merging or running master's pipeline deploys production." "$seg"
-        fi
+        lc_unchecked && block "$LC_REASON" "$seg"
+        case "$PROG" in
+        git)
+            if reason=$(git_push_reason 'master|main' "$GUARD_CWD"); then
+                block "$reason. A push to master deploys the site to production (AGENTS.md). Push a branch and open an MR." "$seg"
+            fi
+            ;;
+        glab | gh | curl | wget | http | https | xh)
+            if reason=$(forge_reason 'master|main' "$GUARD_CWD"); then
+                block "$reason. Merging or running master's pipeline deploys production." "$seg"
+            fi
+            ;;
+        esac
         case "$PROG" in
         wrangler | wrangler.js | wrangler.cjs | wrangler.mjs)
+            [ "$SEG_OPAQUE" = 1 ] && block "wrangler arguments that are not literal words (a \$variable, \$( ), xargs) cannot be checked; write them out" "$seg"
             has_arg deploy publish rollback && block "wrangler deploy/publish/rollback changes Cloudflare production. Deploys go through the CI deploy job on master." "$seg"
             has_arg secret && has_arg put delete bulk && block "wrangler secret changes production secrets" "$seg"
             ;;
         npm | pnpm | yarn | bun)
+            [ "$SEG_OPAQUE" = 1 ] && block "$PROG arguments that are not literal words cannot be checked against package.json" "$seg"
             sub=${ARGS[0]:-}
             case "$sub" in run | run-script) sub=${ARGS[1]:-} ;; esac
             if [ -n "$sub" ] && [ "$2" -lt 3 ]; then

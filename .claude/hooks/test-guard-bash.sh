@@ -61,8 +61,24 @@ A on-feature 'glab mr create --target-branch master --title "Merge the notes"'
 A on-feature 'glab ci run --branch feature'
 A on-feature 'grep -rn "wrangler deploy" AGENTS.md'
 
+# F<n>: let through by the 2026-11-27 guard (MR !19 review, finding n). GUARD=<that copy> fails each.
+B on-feature 'bun x wrangler pages deploy out --project-name=portfolio'      # F8
+B on-feature 'deno run -A npm:wrangler pages deploy out --project-name=portfolio' # F8
+B on-feature 'echo deploy | xargs npx wrangler pages'                         # F6
+B on-feature 'npx $(echo wrangler) pages deploy out'                          # F6
+B on-feature 'eval eval eval eval eval npx wrangler deploy'                   # F6
+B on-feature "cd $fx/m && git push"                                           # F4
+B on-feature 'git push -o merge_request.create -o merge_request.target=master -o merge_request.merge_when_pipeline_succeeds origin feature' # F3
+B on-feature 'glab ci run -bmaster'                                           # F4
+big=$(for i in $(seq 300); do printf 'V%d=x; ' "$i"; done; echo ls)
+GUARD_BUDGET_S=0.05 B on-feature "$big"                                       # F1: past its budget it blocks
+A on-feature "$big"
+A on-default 'git push --dry-run origin master'                               # F10: false block
+A on-feature 'bun x wrangler --version'
+A on-feature 'git push -o merge_request.create -o merge_request.target=master origin feature'
+
 # npm scripts are read from the repo's package.json: test them on a copy of the hooks placed in a fixture repo
-mkdir -p "$fx/f/.claude/hooks" && cp "$GUARD" "$fx/f/.claude/hooks/guard-bash.sh" && cp "$(dirname "$GUARD")/lib-cmd.sh" "$fx/f/.claude/hooks/"
+mkdir -p "$fx/f/.claude/hooks" && cp "$GUARD" "$fx/f/.claude/hooks/guard-bash.sh" && cp "$(dirname "$GUARD")"/lib-*.sh "$fx/f/.claude/hooks/"
 GUARD=$fx/f/.claude/hooks/guard-bash.sh
 B on-feature 'npm run deploy'                                                 # orig: the script body was never read
 B on-feature 'npm run ship'                                                   # orig
