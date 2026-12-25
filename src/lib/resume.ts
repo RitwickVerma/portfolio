@@ -8,14 +8,14 @@ export const resume = {
     {
       "role": "Software Engineer 3, Search Backend",
       "location": "San Francisco, CA",
-      "period": "Jun 2023 - Present",
+      "period": "Jun 2023 - Dec 2026",
       "bullets": [
         "Owned eBay Motors fitment, the engine logic that decides which parts fit a buyer's vehicle on 16 sites and 19 catalogs. Top contributor to its current code and the first contact for the partner teams that depend on it.",
         "Led fitment's move onto the engine's new query-transform architecture, then migrated its production index and test fixtures off a legacy query language step by step, with 2,549 unit and 511 regression tests green throughout.",
         "Before merging my refactor of how fitment requests are built, replayed 50,000 production queries against old and new builds and traced the new errors to shared config that depended on initialization order. Fixing the root cause cut them from 167 to 6; the change is in final review.",
         "Added a per-request cache to the path that retries searches returning too few results, so each repeated backend lookup in a search runs only once. Failures are never cached.",
         "Built three C++ query transforms for results-page product carousels, where one batched round trip fetches each product's listing count and lowest price under the shopper's filters.",
-        "Wrote Markdown test frameworks for the engine's query transforms and HTTP endpoints, so tests read as tables; the team adopted them for new tests. Served the tokenizer as an internal HTTP API for science and QA."
+        "Wrote Markdown test frameworks for the engine's query transforms and HTTP endpoints, so tests read as tables; the team adopted them for new tests. Served the tokenizer as an internal HTTP API for science and QA, and moved it to C++ PMR allocators."
       ]
     },
     {
@@ -25,7 +25,7 @@ export const resume = {
       "bullets": [
         "Took over fitment in 2022, when the code was 6 to 13 years old with no unit tests. Modernized its memory handling, refactored the worst components, wrote its first tests, and moved config generation off the engine release cycle.",
         "Built garage-vehicle fitment in a cross-team Motors project: the buyer's saved vehicle sets the constraints directly, removing two service calls from the search latency path. Made tire-size fitment config-driven for new countries.",
-        "Co-built fitment's A/B testing: control and treatment run in one request, and only the queries a change affects are tagged. Moved the engine's core request containers and the tokenizer to C++ PMR allocators."
+        "Built fitment's A/B testing: control and treatment run in one request, and only the queries a change affects are tagged. Moved the engine's core request containers to C++ PMR allocators."
       ]
     }
   ],

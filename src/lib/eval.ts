@@ -36,7 +36,7 @@ export const JUDGMENTS: Judgment[] = [
   { query: "hdr", relevant: { "project-tizen-ambilight": 2, "note-tizen-video-plane-ambilight": 2, "note-tizen-video-plane-ambilight--colour-the-plane-is-pq-the-leds-are-not": 2, "note-tizen-video-plane-ambilight--*": 1 } },
   { query: "backtest", relevant: { "note-plutus-what-the-backtest-cannot-tell-you": 2, "project-plutus": 2, "note-plutus-what-the-backtest-cannot-tell-you--*": 1 } },
   { query: "firmware", relevant: { "project-crush80-firmware": 2, "note-crush80-open-firmware": 2, "note-crush80-open-firmware--*": 1 } },
-  { query: "tokenizer", relevant: { "work-0-5": 2, "work-1-2": 1 } },
+  { query: "tokenizer", relevant: { "work-0-5": 2 } },
   { query: "a/b testing", relevant: { "work-1-2": 2, "skills-domains": 1 } },
   { query: "allocators", relevant: { "work-1-2": 2 } },
   { query: "opentofu", relevant: { "project-homelab": 2, "note-homelab-git-is-the-truth": 2, "note-homelab-git-is-the-truth--declared-then-imported": 2, "skills-tools": 1, "note-homelab-git-is-the-truth--*": 1 } },
